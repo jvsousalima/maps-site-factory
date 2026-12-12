@@ -1,0 +1,72 @@
+{
+  "version": "1.0.0",
+  "modes": {
+    "radar_full": {
+      "maxRefinementRounds": 4,
+      "lighthouseMinScore": 90,
+      "axeMaxCriticalViolations": 0,
+      "predictiveCroMinScore": 80,
+      "judgeMinOverallScore": 8.5
+    },
+    "sniper_express": {
+      "maxRefinementRounds": 2,
+      "lighthouseMinScore": 85,
+      "axeMaxCriticalViolations": 0,
+      "predictiveCroMinScore": 75,
+      "judgeMinOverallScore": 8.0
+    }
+  },
+  "modelRouting": {
+    "extractorAndCleaner": {
+      "provider": "google-ai-studio",
+      "model": "gemini-3.8-flash",
+      "fallbackModels": ["gemini-3-flash-preview", "gemini-3.6-flash", "gemini-3.5-flash"],
+      "thinking": "low"
+    },
+    "strategistAndCopy": {
+      "provider": "google-ai-studio",
+      "model": "gemini-3.8-flash",
+      "fallbackModels": ["gemini-3-flash-preview", "gemini-3.6-flash", "gemini-3.5-flash"],
+      "thinking": "medium"
+    },
+    "siteBuilder": {
+      "provider": "google-ai-studio",
+      "model": "gemini-3.8-flash",
+      "optionalEscalationWhenCreditsAvailable": "gemini-4-argon",
+      "fallbackModels": ["gemini-3-flash-preview", "gemini-3.6-flash", "gemini-3.5-flash"],
+      "thinking": "high"
+    },
+    "multimodalJudge": {
+      "provider": "google-ai-studio",
+      "model": "gemini-3.8-flash",
+      "optionalEscalationWhenCreditsAvailable": "gemini-4-argon",
+      "fallbackModels": ["gemini-3-flash-preview", "gemini-3.6-flash", "gemini-3.5-flash"],
+      "thinking": "high"
+    }
+  },
+  "mandatoryChecklist": [
+    "eight_second_hook_above_the_fold",
+    "niche_aligned_primary_cta",
+    "zero_invasive_email_or_phone_lead_forms_on_public_showcase",
+    "whatsapp_prefilled_contextual_link",
+    "owner_proposal_isolated_with_token_and_noindex",
+    "no_fabricated_prices_without_demo_disclaimer",
+    "zero_broken_images_and_zero_console_errors",
+    "mobile_375px_zero_horizontal_overflow",
+    "real_maps_data_integrity_verified"
+  ],
+  "nicheConversionBlueprints": {
+    "direct-whatsapp": {
+      "examples": ["mecânica", "auto elétrica", "chaveiro", "desentupidora", "clínica de urgência"],
+      "heroPriority": "Dor imediata + confiança + botão WhatsApp direto visível sem scroll"
+    },
+    "showcase-then-action": {
+      "examples": ["restaurante", "pizzaria", "barbearia", "salão", "estética", "cafeteria"],
+      "heroPriority": "Prender atenção visual em 8s + acesso rápido ao cardápio/serviços + reserva ou WhatsApp na sequência"
+    },
+    "self-service-tool": {
+      "examples": ["serviços sob medida", "locação", "gráfica", "vidraçaria"],
+      "heroPriority": "Simulador ou filtro rápido para o cliente resolver a dúvida e enviar resumo direto no WhatsApp"
+    }
+  }
+}

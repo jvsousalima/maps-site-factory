@@ -1,0 +1,42 @@
+.env
+.env.*
+!.env.example
+node_modules/
+leads/
+sites/
+
+# Secrets & Environment
+.env
+.env.*
+!.env.example
+
+# Dependencies & Virtual Environments
+node_modules/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Build & Deploy Outputs
+.next/
+dist/
+out/
+build/
+.vercel/
+.turbo/
+
+# Browser Profiles & Backups
+chrome-profile/
+playwright-profile/
+backups/
+
+# Large Binaries & Executables
+*.exe
+*.zip
+*.tar.gz
+*.rbxl
+*.rbxlx
+leads/
+sites/

@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maps Site Factory — Painel Local</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-slate-950 text-slate-100 antialiased">
+  <div class="mx-auto max-w-7xl px-4 py-6 sm:px-6">
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-xl font-bold text-white">Maps Site Factory <span class="text-xs font-medium text-emerald-400">Coleta Automática + Playbook + Juiz</span></h1>
+        <p class="text-xs text-slate-400">Cole apenas o link do Google Maps (ou nome + cidade) que o sistema extrai endereço, horários, notas, fotos reais e redes sozinho.</p>
+      </div>
+      <div id="env-badges" class="flex flex-wrap gap-2 text-xs"></div>
+    </header>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-12">
+      <!-- Coluna Esquerda: Entrada Radar / Sniper Automático -->
+      <section class="space-y-5 lg:col-span-5">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-emerald-400">Modo Radar (Varredura no Maps)</h2>
+          <div class="mt-3 flex gap-2">
+            <input id="radar-query" type="text" placeholder="Ex: mecânica ou quiosque em João Pessoa"
+              class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500" />
+            <button id="btn-radar" class="shrink-0 rounded-xl bg-emerald-600 px-4 py-2 text-sm font-semibold text-white hover:bg-emerald-500">Buscar</button>
+          </div>
+          <div id="radar-results" class="mt-3 space-y-2 text-xs"></div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-sky-400">Modo Sniper Automático (1 Passo)</h2>
+          <form id="sniper-form" class="mt-3 space-y-3 text-sm">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Link do Google Maps OU Nome + Cidade</label>
+              <input id="in-query" required placeholder="https://maps.app.goo.gl/... ou Nevada do Val Cabo Branco"
+                class="w-full rounded-xl border border-sky-700/60 bg-slate-950 px-3 py-2.5 text-white placeholder-slate-500 focus:border-sky-400 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Notas rápidas / WhatsApp / Diferenciais (opcional)</label>
+              <textarea id="in-notes" rows="2" placeholder="Ex: WhatsApp 83 99999-0000, foco nos sabores de morango e entrega no Cabo Branco..."
+                class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-white placeholder-slate-500"></textarea>
+            </div>
+
+            <div>
+              <label class="flex cursor-pointer items-center justify-between rounded-xl border border-dashed border-slate-700 bg-slate-950/60 px-3 py-2 text-xs text-slate-300 hover:border-sky-500">
+                <span id="files-label">+ Anexar fotos do local, print do Instagram ou cardápio (opcional)</span>
+                <input id="in-files" type="file" multiple accept="image/*,.pdf" class="hidden" />
+              </label>
+            </div>
+
+            <details id="advanced-drawer" class="rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2">
+              <summary class="cursor-pointer text-xs font-semibold text-slate-400">Campos extras / Edição manual (preenchidos automaticamente)</summary>
+              <div class="mt-3 space-y-2.5 text-xs">
+                <input id="in-name" placeholder="Nome oficial da empresa" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="in-cat" placeholder="Nicho (ex: Bar, Mecânica)" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
+                  <input id="in-wa" placeholder="WhatsApp (DDD+Número)" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
+                </div>
+                <input id="in-maps" placeholder="Link completo do Google Maps" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
+                <div class="grid grid-cols-2 gap-2">
+                  <input id="in-ig" placeholder="@instagram ou URL" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
+                  <input id="in-fb" placeholder="Facebook URL" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
+                </div>
+                <input id="in-address" placeholder="Endereço / Bairro" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
+                <div class="grid grid-cols-2 gap-2">
+                  <select id="in-mode" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2">
+                    <option value="sniper_express">Modo Express (até 2 rodadas)</option>
+                    <option value="radar_full">Modo Completo (até 4 rodadas)</option>
+                  </select>
+                  <input id="in-goal" placeholder="Objetivo (opcional)" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-2" />
+                </div>
+              </div>
+            </details>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" id="btn-collect" class="rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-xs font-bold text-slate-200 hover:bg-slate-700">
+                1. Só Puxar Dados
+              </button>
+              <button type="submit" class="rounded-xl bg-sky-600 py-2.5 text-xs font-bold text-white hover:bg-sky-500">
+                2. Puxar + Gerar + Juiz
+              </button>
+            </div>
+          </form>
+
+          <div id="collect-preview" class="mt-3 hidden rounded-xl border border-emerald-700/40 bg-emerald-950/20 p-3 text-xs space-y-2"></div>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-amber-400">Status do Loop & Juiz</h2>
+          <div id="job-log" class="mt-2 max-h-56 overflow-y-auto space-y-1.5 text-xs text-slate-300 font-mono">Pronto para puxar dados e gerar site.</div>
+        </div>
+      </section>
+
+      <!-- Coluna Direita: Preview Ao Vivo + Toggle Mobile/Desktop + Deploy -->
+      <section class="space-y-4 lg:col-span-7">
+        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <select id="site-select" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-sm"></select>
+              <a id="open-public" target="_blank" class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs hover:bg-slate-800">Abrir Vitrine</a>
+              <a id="open-owner" target="_blank" class="rounded-lg border border-emerald-700/60 bg-emerald-950/40 px-3 py-1.5 text-xs text-emerald-300 hover:bg-emerald-900/50">Aba do Dono (noindex)</a>
+            </div>
+            <div class="flex items-center gap-2">
+              <button id="btn-view-desktop" class="rounded-lg bg-sky-700 px-2.5 py-1.5 text-xs font-semibold text-white">Desktop</button>
+              <button id="btn-view-mobile" class="rounded-lg border border-slate-700 px-2.5 py-1.5 text-xs font-semibold text-slate-300">Mobile 375px</button>
+              <button id="btn-deploy-vercel" class="rounded-lg bg-white px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-slate-200">Publicar Ao Vivo (Vercel)</button>
+            </div>
+          </div>
+
+          <div class="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-800 pt-3 text-xs">
+            <span class="text-slate-400">Ajuste rápido (paleta e fonte do nicho):</span>
+            <select id="theme-font" class="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1">
+              <option value="Figtree">Fonte: Figtree</option>
+              <option value="Outfit">Fonte: Outfit</option>
+              <option value="Plus Jakarta Sans">Fonte: Plus Jakarta Sans</option>
+              <option value="Space Grotesk">Fonte: Space Grotesk</option>
+              <option value="Playfair Display">Fonte: Playfair Display</option>
+              <option value="Montserrat">Fonte: Montserrat</option>
+              <option value="DM Sans">Fonte: DM Sans</option>
+            </select>
+            <label class="flex items-center gap-1">Primária <input id="theme-primary" type="color" value="#15803D" class="h-6 w-8 rounded bg-transparent" /></label>
+            <label class="flex items-center gap-1">CTA <input id="theme-cta" type="color" value="#047857" class="h-6 w-8 rounded bg-transparent" /></label>
+            <button id="btn-apply-theme" class="rounded-lg bg-slate-800 px-3 py-1 font-semibold hover:bg-slate-700">Aplicar na Hora</button>
+          </div>
+
+          <div id="score-bar" class="mt-3 flex flex-wrap gap-2 text-xs"></div>
+          <div id="judge-note" class="mt-2 text-xs text-slate-400"></div>
+          <div id="deploy-result" class="mt-2 text-xs text-emerald-400"></div>
+        </div>
+
+        <div class="flex justify-center rounded-2xl border border-slate-800 bg-slate-900/60 p-2">
+          <iframe id="preview-frame" class="h-[620px] w-full rounded-xl border border-slate-800 bg-white transition-all duration-200"></iframe>
+        </div>
+
+        <div class="flex gap-2 rounded-2xl border border-slate-800 bg-slate-900 p-3">
+          <input id="lesson-input" placeholder="Deu ruim em algo? Anote aqui para evoluir o PLAYBOOK.md (Task Observer)..." class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs" />
+          <button id="btn-lesson" class="shrink-0 rounded-xl bg-amber-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-amber-500">Salvar Lição</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    let currentSlug = "";
+    let stateData = null;
+
+    async function readAttachedFiles() {
+      const input = document.getElementById("in-files");
+      const files = Array.from(input.files || []);
+      const out = [];
+      for (const f of files.slice(0, 6)) {
+        const b64 = await new Promise((res, rej) => {
+          const reader = new FileReader();
+          reader.onload = () => res(reader.result);
+          reader.onerror = rej;
+          reader.readAsDataURL(f);
+        });
+        out.push({ filename: f.name, mimeType: f.type, base64: b64 });
+      }
+      return out;
+    }
+
+    document.getElementById("in-files").addEventListener("change", (e) => {
+      const files = Array.from(e.target.files || []);
+      document.getElementById("files-label").textContent = files.length
+        ? `${files.length} arquivo(s) selecionado(s): ${files.map(f => f.name).join(", ")}`
+        : "+ Anexar fotos do local, print do Instagram ou cardápio (opcional)";
+    });
+
+    async function refreshState() {
+      const res = await fetch("/api/state");
+      stateData = await res.json();
+      const badges = document.getElementById("env-badges");
+      badges.innerHTML = [
+        badge(`IA: ${stateData.modelFast || "Gemini"}`, stateData.hasGeminiKey),
+        badge("Vercel Token", stateData.hasVercelToken),
+        badge("Cloudflare Token", stateData.hasCloudflareToken)
+      ].join("");
+
+      const sel = document.getElementById("site-select");
+      sel.innerHTML = stateData.sites.length
+        ? stateData.sites.map(s => `<option value="${s.slug}">${s.summary?.name || s.slug}</option>`).join("")
+        : `<option value="">Nenhum site gerado ainda</option>`;
+      if (stateData.sites.length) {
+        if (!currentSlug || !stateData.sites.find(s => s.slug === currentSlug)) {
+          currentSlug = stateData.sites[0].slug;
+        }
+        sel.value = currentSlug;
+        loadPreview(currentSlug);
+      }
+    }
+
+    function badge(label, ok) {
+      return `<span class="rounded-full px-2.5 py-1 ${ok ? "bg-emerald-950 text-emerald-300 border border-emerald-700/50" : "bg-slate-800 text-slate-400"}">${ok ? "✓" : "○"} ${label}</span>`;
+    }
+
+    function loadPreview(slug) {
+      if (!slug) return;
+      currentSlug = slug;
+      const site = stateData.sites.find(s => s.slug === slug);
+      document.getElementById("preview-frame").src = `/preview/${slug}/index.html?t=${Date.now()}`;
+      document.getElementById("open-public").href = `/preview/${slug}/index.html`;
+      const ownerFile = site?.summary?.ownerFile || site?.meta?.ownerFile || "";
+      document.getElementById("open-owner").href = ownerFile ? `/preview/${slug}/${ownerFile}` : "#";
+
+      const scores = site?.summary?.scores;
+      const bar = document.getElementById("score-bar");
+      const judgeNote = document.getElementById("judge-note");
+      if (scores) {
+        const bestHist = site?.summary?.history?.find(h => h.round === site.summary.bestRound)
+          || site?.summary?.history?.[site.summary.history.length - 1];
+        bar.innerHTML = `
+          <span class="rounded-lg bg-slate-800 px-2.5 py-1">Juiz: <b>${scores.judgeScore}/10</b> (${site.summary.judgeModel || "auto"})</span>
+          <span class="rounded-lg bg-slate-800 px-2.5 py-1">CRO: <b>${scores.predictiveCro}/100</b></span>
+          <span class="rounded-lg bg-slate-800 px-2.5 py-1">Lighthouse P/S/A: <b>${scores.lighthouse.performance}/${scores.lighthouse.seo}/${scores.lighthouse.accessibility}</b></span>
+          <span class="rounded-lg bg-slate-800 px-2.5 py-1">Fotos: <b>${site.summary.photosCount ?? site.meta?.assetsCount ?? 0}</b></span>
+          <span class="rounded-lg bg-slate-800 px-2.5 py-1">Build: <b>${site.summary.builtBy || site.meta?.builtBy || "?"}</b></span>
+          <span class="rounded-lg px-2.5 py-1 ${site.summary.passed ? "bg-emerald-950 text-emerald-300" : "bg-amber-950 text-amber-300"}">${site.summary.passed ? "✓ APROVADO" : "AJUSTAR"}</span>
+        `;
+        judgeNote.textContent = bestHist?.judgeRationale ? `Parecer do Juiz: ${bestHist.judgeRationale}` : "";
+      } else {
+        bar.innerHTML = "";
+        judgeNote.textContent = "";
+      }
+    }
+
+    document.getElementById("site-select").addEventListener("change", (e) => loadPreview(e.target.value));
+
+    document.getElementById("btn-view-desktop").addEventListener("click", () => {
+      document.getElementById("preview-frame").style.width = "100%";
+    });
+    document.getElementById("btn-view-mobile").addEventListener("click", () => {
+      document.getElementById("preview-frame").style.width = "375px";
+    });
+
+    document.getElementById("btn-radar").addEventListener("click", async () => {
+      const q = document.getElementById("radar-query").value.trim();
+      if (!q) return;
+      const box = document.getElementById("radar-results");
+      box.textContent = "Varrendo Google Maps e extraindo fotos/avaliações...";
+      const res = await fetch("/api/radar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ query: q, limit: 5 })
+      });
+      const data = await res.json();
+      if (data.error) { box.textContent = data.error; return; }
+      window._radarCache = data.results || [];
+      box.innerHTML = "";
+      window._radarCache.forEach((r, idx) => {
+        const row = document.createElement("div");
+        row.className = "rounded-xl border border-slate-800 bg-slate-950 p-2.5 flex items-center justify-between gap-2";
+        const info = document.createElement("div");
+        const title = document.createElement("p");
+        title.className = "font-semibold text-white";
+        title.textContent = `${r.name} (${r.opportunityScore} pts · ${r.photosCount || 0} fotos)`;
+        const sub = document.createElement("p");
+        sub.className = "text-slate-400";
+        sub.textContent = `${r.category} · ${r.rating || "-"}★ (${r.reviewsCount || 0}) · ${r.instagram || r.website || "Sem site"}`;
+        info.append(title, sub);
+        const btn = document.createElement("button");
+        btn.className = "rounded-lg bg-sky-700 px-2.5 py-1 text-white";
+        btn.textContent = "Usar";
+        btn.addEventListener("click", () => window.fillSniper(window._radarCache[idx]));
+        row.append(info, btn);
+        box.appendChild(row);
+      });
+    });
+
+    window.fillSniper = (r) => {
+      document.getElementById("in-query").value = r.mapsUrl || r.name || "";
+      document.getElementById("in-name").value = r.name || "";
+      document.getElementById("in-cat").value = r.category || "";
+      document.getElementById("in-wa").value = r.whatsapp || "";
+      document.getElementById("in-maps").value = r.mapsUrl || "";
+      document.getElementById("in-ig").value = r.instagramUrl || r.instagram || "";
+      document.getElementById("in-address").value = r.address || "";
+      document.getElementById("advanced-drawer").open = true;
+    };
+
+    async function collectPayload() {
+      const uploadedFiles = await readAttachedFiles();
+      return {
+        query: document.getElementById("in-query").value.trim(),
+        name: document.getElementById("in-name").value.trim(),
+        category: document.getElementById("in-cat").value.trim(),
+        whatsapp: document.getElementById("in-wa").value.trim(),
+        mapsUrl: document.getElementById("in-maps").value.trim(),
+        instagram: document.getElementById("in-ig").value.trim(),
+        facebook: document.getElementById("in-fb").value.trim(),
+        address: document.getElementById("in-address").value.trim(),
+        fieldNotes: document.getElementById("in-notes").value.trim(),
+        desiredGoalOverride: document.getElementById("in-goal").value.trim(),
+        uploadedFiles
+      };
+    }
+
+    document.getElementById("btn-collect").addEventListener("click", async () => {
+      const box = document.getElementById("collect-preview");
+      const log = document.getElementById("job-log");
+      box.classList.remove("hidden");
+      box.textContent = "Extraindo Google Maps, horários, avaliações, fotos e redes sociais...";
+      log.textContent = "[collect] Puxando dados reais automaticamente...";
+      const input = await collectPayload();
+      const res = await fetch("/api/collect", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ input })
+      });
+      const data = await res.json();
+      if (data.error) {
+        box.textContent = `Erro: ${data.error}`;
+        return;
+      }
+      const b = data.briefing;
+      document.getElementById("in-name").value = b.name || "";
+      document.getElementById("in-cat").value = b.category || "";
+      document.getElementById("in-wa").value = b.whatsapp || b.phone || "";
+      document.getElementById("in-maps").value = b.mapsUrl || "";
+      document.getElementById("in-ig").value = b.social?.instagramUrl || b.social?.instagram || "";
+      document.getElementById("in-fb").value = b.social?.facebook || "";
+      document.getElementById("in-address").value = b.address || "";
+      document.getElementById("advanced-drawer").open = true;
+
+      const imgsHtml = (b.photos || []).slice(0, 4).map(p => `<img src="/lead-photo/${b.slug}/${p.filename}" class="h-14 w-16 rounded-lg object-cover border border-slate-700" />`).join("");
+      box.innerHTML = `
+        <p class="font-bold text-emerald-300">✓ Extraído: ${b.name} (${b.category}) — ${b.rating || "-"}★ · ${b.reviewsCount || 0} avaliações</p>
+        <p class="text-slate-300">Endereço: ${b.address || "-"} | Horário: ${b.hours || "-"}</p>
+        <p class="text-slate-300">Instagram: ${b.social?.instagram || "-"} ${b.instagramProfile?.followers ? `(${b.instagramProfile.followers} seg.)` : ""} | WhatsApp: ${b.whatsapp || "não visível no Maps"}</p>
+        ${imgsHtml ? `<div class="flex gap-1.5 pt-1">${imgsHtml}</div>` : ""}
+      `;
+      log.textContent = `[collect_done] ${b.photos?.length || 0} fotos e ${b.reviews?.length || 0} avaliações extraídas para ${b.slug}.`;
+    });
+
+    document.getElementById("sniper-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const log = document.getElementById("job-log");
+      log.textContent = "Iniciando coleta automática + IA + Juiz...";
+      const input = await collectPayload();
+      const payload = {
+        mode: document.getElementById("in-mode").value,
+        input
+      };
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (data.error) {
+        log.innerHTML = `<div class="text-rose-400">Erro: ${data.error}</div>`;
+        return;
+      }
+      const { jobId } = data;
+      const timer = setInterval(async () => {
+        const j = await (await fetch(`/api/jobs/${jobId}`)).json();
+        log.innerHTML = (j.events || []).map(ev => `<div>[${ev.step}] ${ev.message || ""}</div>`).join("");
+        log.scrollTop = log.scrollHeight;
+        if (j.status === "done") {
+          clearInterval(timer);
+          currentSlug = j.result.slug;
+          await refreshState();
+        } else if (j.status === "error") {
+          clearInterval(timer);
+          log.innerHTML += `<div class="text-rose-400">Erro: ${j.error}</div>`;
+        }
+      }, 1200);
+    });
+
+    document.getElementById("btn-apply-theme").addEventListener("click", async () => {
+      if (!currentSlug) return;
+      await fetch("/api/theme", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          slug: currentSlug,
+          customTheme: {
+            headingFont: document.getElementById("theme-font").value,
+            primary: document.getElementById("theme-primary").value,
+            cta: document.getElementById("theme-cta").value
+          }
+        })
+      });
+      loadPreview(currentSlug);
+    });
+
+    document.getElementById("btn-deploy-vercel").addEventListener("click", async () => {
+      if (!currentSlug) return;
+      const out = document.getElementById("deploy-result");
+      out.textContent = "Publicando link ao vivo...";
+      const res = await fetch("/api/deploy", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: currentSlug, provider: "vercel" })
+      });
+      const data = await res.json();
+      out.textContent = data.error ? `Aviso: ${data.error}` : `Link ao vivo: ${data.url}`;
+    });
+
+    document.getElementById("btn-lesson").addEventListener("click", async () => {
+      const note = document.getElementById("lesson-input").value.trim();
+      if (!note) return;
+      await fetch("/api/lesson", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ slug: currentSlug, note })
+      });
+      document.getElementById("lesson-input").value = "";
+      alert("Registrado em toolbox/lessons-learned.md!");
+    });
+
+    refreshState();
+  </script>
+</body>
+</html>
